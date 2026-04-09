@@ -1,0 +1,239 @@
+{% extends 'base.html' %}
+{% block title %}Yeni Ölçü — FitTrack Pro{% endblock %}
+
+{% block content %}
+<div class="container-xl py-4">
+
+  <div class="page-header">
+    <h1 class="page-title">📏 Yeni Ölçü Əlavə Et</h1>
+    <p class="page-subtitle">Bədən ölçülərini daxil et — elmi düsturlarla analiz ediləcək</p>
+  </div>
+
+  <div class="row g-4">
+
+    <!-- FORM -->
+    <div class="col-lg-7">
+      <div class="glass-card fade-in-up">
+        <form method="post" id="measureForm" novalidate>
+          {% csrf_token %}
+
+          <!-- Gender -->
+          <div class="mb-4">
+            <label class="form-label-custom">{{ form.gender.label }}</label>
+            <div class="d-flex gap-3">
+              <label class="gender-btn" id="genderM">
+                <input type="radio" name="gender" value="M" checked style="display:none">
+                <span>♂ Kişi</span>
+              </label>
+              <label class="gender-btn" id="genderF">
+                <input type="radio" name="gender" value="F" style="display:none">
+                <span>♀ Qadın</span>
+              </label>
+            </div>
+          </div>
+
+          <hr class="divider-neon">
+
+          <!-- Body measurements -->
+          <div class="row g-3 mb-3">
+            <div class="col-md-6">
+              <label class="form-label-custom">
+                <i class="bi bi-rulers me-1" style="color:var(--neon-cyan)"></i>{{ form.height.label }}
+              </label>
+              {{ form.height }}
+              {% if form.height.errors %}<div class="mt-1" style="color:var(--danger);font-size:.8rem">{{ form.height.errors.0 }}</div>{% endif %}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label-custom">
+                <i class="bi bi-lightning me-1" style="color:var(--neon-green)"></i>{{ form.weight.label }}
+              </label>
+              {{ form.weight }}
+              {% if form.weight.errors %}<div class="mt-1" style="color:var(--danger);font-size:.8rem">{{ form.weight.errors.0 }}</div>{% endif %}
+            </div>
+          </div>
+
+          <div class="row g-3 mb-3">
+            <div class="col-md-4">
+              <label class="form-label-custom">
+                <i class="bi bi-circle me-1" style="color:var(--neon-purple)"></i>{{ form.neck.label }}
+              </label>
+              {{ form.neck }}
+              {% if form.neck.errors %}<div class="mt-1" style="color:var(--danger);font-size:.8rem">{{ form.neck.errors.0 }}</div>{% endif %}
+            </div>
+            <div class="col-md-4">
+              <label class="form-label-custom">
+                <i class="bi bi-arrow-left-right me-1" style="color:var(--neon-orange)"></i>{{ form.waist.label }}
+              </label>
+              {{ form.waist }}
+              {% if form.waist.errors %}<div class="mt-1" style="color:var(--danger);font-size:.8rem">{{ form.waist.errors.0 }}</div>{% endif %}
+            </div>
+            <div class="col-md-4">
+              <label class="form-label-custom">
+                <i class="bi bi-arrows-expand me-1" style="color:var(--neon-cyan)"></i>{{ form.shoulder.label }}
+              </label>
+              {{ form.shoulder }}
+              {% if form.shoulder.errors %}<div class="mt-1" style="color:var(--danger);font-size:.8rem">{{ form.shoulder.errors.0 }}</div>{% endif %}
+            </div>
+          </div>
+
+          <!-- Hip (female only) -->
+          <div class="mb-4" id="hipRow" style="display:none;">
+            <label class="form-label-custom">
+              <i class="bi bi-circle-half me-1" style="color:var(--neon-purple)"></i>{{ form.hip.label }}
+            </label>
+            {{ form.hip }}
+            {% if form.hip.errors %}<div class="mt-1" style="color:var(--danger);font-size:.8rem">{{ form.hip.errors.0 }}</div>{% endif %}
+          </div>
+          
+          <hr class="divider-neon">
+          <h5 style="color:var(--text-muted); font-size: 0.9rem; margin-bottom: 20px;">İxtiyari Ölçülər (Opsional)</h5>
+
+          <div class="row g-3 mb-3">
+            <div class="col-md-4">
+              <label class="form-label-custom">{{ form.chest.label }}</label>
+              {{ form.chest }}
+              {% if form.chest.errors %}<div class="mt-1" style="color:var(--danger);font-size:.8rem">{{ form.chest.errors.0 }}</div>{% endif %}
+            </div>
+            <div class="col-md-4">
+              <label class="form-label-custom">{{ form.arm.label }}</label>
+              {{ form.arm }}
+              {% if form.arm.errors %}<div class="mt-1" style="color:var(--danger);font-size:.8rem">{{ form.arm.errors.0 }}</div>{% endif %}
+            </div>
+            <div class="col-md-4">
+              <label class="form-label-custom">{{ form.forearm.label }}</label>
+              {{ form.forearm }}
+              {% if form.forearm.errors %}<div class="mt-1" style="color:var(--danger);font-size:.8rem">{{ form.forearm.errors.0 }}</div>{% endif %}
+            </div>
+          </div>
+
+          <div class="row g-3 mb-4">
+            <div class="col-md-4">
+              <label class="form-label-custom">{{ form.wrist.label }}</label>
+              {{ form.wrist }}
+              {% if form.wrist.errors %}<div class="mt-1" style="color:var(--danger);font-size:.8rem">{{ form.wrist.errors.0 }}</div>{% endif %}
+            </div>
+            <div class="col-md-4">
+              <label class="form-label-custom">{{ form.thigh.label }}</label>
+              {{ form.thigh }}
+              {% if form.thigh.errors %}<div class="mt-1" style="color:var(--danger);font-size:.8rem">{{ form.thigh.errors.0 }}</div>{% endif %}
+            </div>
+            <div class="col-md-4">
+              <label class="form-label-custom">{{ form.calf.label }}</label>
+              {{ form.calf }}
+              {% if form.calf.errors %}<div class="mt-1" style="color:var(--danger);font-size:.8rem">{{ form.calf.errors.0 }}</div>{% endif %}
+            </div>
+          </div>
+
+          <button type="submit" class="btn-neon w-100 justify-content-center mt-2" style="padding:15px; font-size:1rem;">
+            <i class="bi bi-calculator-fill"></i> Hesabla & Saxla
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- INFO PANEL -->
+    <div class="col-lg-5">
+
+      <!-- Formula Card -->
+      <div class="glass-card fade-in-up delay-2 mb-3">
+        <div class="chart-title mb-3"><i class="bi bi-journal-code me-2" style="color:var(--neon-cyan)"></i>Tətbiq Olunan Düsturlar</div>
+
+        <div class="mb-3 p-3" style="background:rgba(0,229,255,0.05); border-radius:10px; border:1px solid rgba(0,229,255,0.15);">
+          <div style="font-size:0.78rem; color:var(--neon-cyan); font-weight:700; margin-bottom:6px;">🧬 U.S. Navy Body Fat (Kişi)</div>
+          <code style="font-size:0.75rem; color:var(--text-secondary); line-height:1.6;">
+            %BF = 86.010 × log₁₀(bel - boyun)<br>
+            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; − 70.041 × log₁₀(boy)<br>
+            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; + 36.76
+          </code>
+        </div>
+
+        <div class="mb-3 p-3" style="background:rgba(57,255,20,0.05); border-radius:10px; border:1px solid rgba(57,255,20,0.15);">
+          <div style="font-size:0.78rem; color:var(--neon-green); font-weight:700; margin-bottom:6px;">📐 V-Taper Nisbəti</div>
+          <code style="font-size:0.75rem; color:var(--text-secondary);">R = Çiyin ÷ Bel &nbsp;(Qızıl: 1.618 φ)</code>
+        </div>
+
+        <div class="mb-3 p-3" style="background:rgba(191,0,255,0.05); border-radius:10px; border:1px solid rgba(191,0,255,0.15);">
+          <div style="font-size:0.78rem; color:var(--neon-purple); font-weight:700; margin-bottom:6px;">💪 LBM (Lean Body Mass)</div>
+          <code style="font-size:0.75rem; color:var(--text-secondary);">LBM = Çəki × (1 − %BF ÷ 100)</code>
+        </div>
+
+        <div class="p-3" style="background:rgba(255,107,0,0.05); border-radius:10px; border:1px solid rgba(255,107,0,0.15);">
+          <div style="font-size:0.78rem; color:var(--neon-orange); font-weight:700; margin-bottom:6px;">⚖️ BMI</div>
+          <code style="font-size:0.75rem; color:var(--text-secondary);">BMI = Çəki(kg) ÷ Boy²(m)</code>
+        </div>
+      </div>
+
+      <!-- Measurement guide -->
+      <div class="glass-card fade-in-up delay-3">
+        <div class="chart-title mb-3"><i class="bi bi-info-circle me-2" style="color:var(--neon-orange)"></i>Ölçü Qaydaları</div>
+        <ul style="list-style:none; padding:0; margin:0; font-size:0.83rem; color:var(--text-secondary); line-height:2;">
+          <li>📏 <strong style="color:var(--text-primary)">Boy</strong> — Ayaqyalın, dik dayanaraq</li>
+          <li>⚖️ <strong style="color:var(--text-primary)">Çəki</strong> — Səhər, ac qarına</li>
+          <li>🔵 <strong style="color:var(--text-primary)">Boyun</strong> — Aşağı hissəsindən (adəm alması altından)</li>
+          <li>📐 <strong style="color:var(--text-primary)">Bel</strong> — Göbək hizasından (en geniş nöqtə)</li>
+          <li>💪 <strong style="color:var(--text-primary)">Çiyin</strong> — Hər iki çiyin ucundan</li>
+        </ul>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<style>
+.gender-btn {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px 20px;
+  border-radius: 10px;
+  border: 1px solid rgba(255,255,255,0.1);
+  background: rgba(255,255,255,0.03);
+  cursor: pointer;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  transition: all 0.25s ease;
+  user-select: none;
+}
+.gender-btn.selected {
+  border-color: var(--neon-cyan);
+  background: rgba(0,229,255,0.1);
+  color: var(--neon-cyan);
+  box-shadow: 0 0 12px rgba(0,229,255,0.2);
+}
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  const genderM = document.getElementById('genderM');
+  const genderF = document.getElementById('genderF');
+  const hipRow  = document.getElementById('hipRow');
+  const radioM  = genderM.querySelector('input');
+  const radioF  = genderF.querySelector('input');
+
+  function setGender(isMale) {
+    if (isMale) {
+      genderM.classList.add('selected');
+      genderF.classList.remove('selected');
+      radioM.checked = true;
+      hipRow.style.display = 'none';
+    } else {
+      genderF.classList.add('selected');
+      genderM.classList.remove('selected');
+      radioF.checked = true;
+      hipRow.style.display = 'block';
+    }
+  }
+
+  genderM.addEventListener('click', () => setGender(true));
+  genderF.addEventListener('click', () => setGender(false));
+  setGender(true); // default
+
+  // Input animation on focus
+  document.querySelectorAll('.dark-input').forEach(inp => {
+    inp.parentElement.style.position = 'relative';
+  });
+</script>
+{% endblock %}

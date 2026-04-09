@@ -1,0 +1,87 @@
+{% extends 'base.html' %}
+{% block title %}Qeydiyyat — FitTrack Pro{% endblock %}
+{% block content %}
+<div class="auth-wrapper">
+  <div class="auth-card fade-in-up" style="max-width:540px;">
+
+    <div class="auth-logo">⚡ FITTRACK</div>
+    <p class="text-center mb-4" style="color:var(--text-muted); font-size:0.88rem;">
+      Fitnes səyahətinizi başladın — tamamilə pulsuz!
+    </p>
+
+    <form method="post" novalidate>
+      {% csrf_token %}
+
+      <div class="row g-3 mb-3">
+        <div class="col-6">
+          <label class="form-label-custom">Ad</label>
+          {{ form.first_name }}
+        </div>
+        <div class="col-6">
+          <label class="form-label-custom">Soyad</label>
+          {{ form.last_name }}
+        </div>
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label-custom">İstifadəçi Adı <span style="color:var(--danger)">*</span></label>
+        {{ form.username }}
+        {% if form.username.errors %}
+          <div class="mt-1" style="color:var(--danger); font-size:0.8rem;">{{ form.username.errors.0 }}</div>
+        {% endif %}
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label-custom">Email</label>
+        {{ form.email }}
+        {% if form.email.errors %}
+          <div class="mt-1" style="color:var(--danger); font-size:0.8rem;">{{ form.email.errors.0 }}</div>
+        {% endif %}
+      </div>
+
+      <div class="row g-3 mb-4">
+        <div class="col-6">
+          <label class="form-label-custom">Şifrə <span style="color:var(--danger)">*</span></label>
+          {{ form.password1 }}
+          {% if form.password1.errors %}
+            <div class="mt-1" style="color:var(--danger); font-size:0.75rem;">{{ form.password1.errors.0 }}</div>
+          {% endif %}
+        </div>
+        <div class="col-6">
+          <label class="form-label-custom">Şifrə Təkrar <span style="color:var(--danger)">*</span></label>
+          {{ form.password2 }}
+          {% if form.password2.errors %}
+            <div class="mt-1" style="color:var(--danger); font-size:0.75rem;">{{ form.password2.errors.0 }}</div>
+          {% endif %}
+        </div>
+      </div>
+
+      <button type="submit" class="btn-neon w-100 justify-content-center" style="padding:14px;">
+        <i class="bi bi-person-plus-fill"></i> Hesab Yarat
+      </button>
+    </form>
+
+    <hr class="divider-neon">
+
+    <div class="text-center" style="font-size:0.88rem; color:var(--text-muted);">
+      Artıq hesabınız var?
+      <a href="{% url 'login' %}" style="color:var(--neon-cyan); text-decoration:none; font-weight:600;">
+        Daxil Olun →
+      </a>
+    </div>
+
+    <!-- Features -->
+    <div class="mt-4 row g-2 text-center">
+      {% for icon, text in features %}
+      <div class="col-4">
+        <div style="background:rgba(255,255,255,0.03); border-radius:10px; padding:12px 6px; border:1px solid var(--border-color);">
+          <div style="font-size:1.3rem;">{{ icon }}</div>
+          <div style="font-size:0.68rem; color:var(--text-muted); margin-top:4px;">{{ text }}</div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+
+  </div>
+</div>
+{% endblock %}

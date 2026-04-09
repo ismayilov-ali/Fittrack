@@ -1,0 +1,353 @@
+{% extends 'base.html' %}
+{% block title %}Ölçü Detalları — FitTrack Pro{% endblock %}
+
+{% block content %}
+<div class="container-xl py-4">
+
+  <div class="d-flex align-items-center gap-3 mb-4 flex-wrap">
+    <a href="{% url 'dashboard' %}" class="btn-outline-neon" style="padding:8px 18px; font-size:0.85rem;">
+      <i class="bi bi-arrow-left"></i> Geri
+    </a>
+    <div>
+      <h1 class="page-title mb-0">📊 Ölçü Nəticəsi</h1>
+      <p class="page-subtitle">{{ entry.date|date:"d MMMM Y, H:i" }}</p>
+    </div>
+    <div class="ms-auto d-flex gap-2">
+      <a href="{% url 'add_entry' %}" class="btn-neon" style="padding:8px 20px; font-size:0.85rem;">
+        <i class="bi bi-plus"></i> Yeni Ölçü
+      </a>
+      <form method="post" action="{% url 'delete_entry' entry.pk %}" onsubmit="return confirm('Bu ölçünü silmək istəyirsiniz?');">
+        {% csrf_token %}
+        <button type="submit" class="btn-danger-custom">
+          <i class="bi bi-trash3"></i> Sil
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===== MAIN RESULT CARDS ===== -->
+  <div class="row g-3 mb-4">
+
+    <!-- Body Fat -->
+    <div class="col-md-6 col-xl-3">
+      <div class="glass-card text-center fade-in-up delay-1" style="border-top: 3px solid var(--neon-cyan);">
+        <div style="font-size:2.5rem; margin-bottom:10px;">🔥</div>
+        <div class="result-value glow-cyan">
+          {% if entry.bf_percentage %}{{ entry.bf_percentage|floatformat:1 }}%{% else %}—{% endif %}
+        </div>
+        <div style="color:var(--text-muted); font-size:0.75rem; text-transform:uppercase; letter-spacing:1.5px; margin:8px 0;">
+          Yağ Faizi
+        </div>
+        <div class="badge-neon
+          {% if entry.get_bf_category == 'Atletik' %}badge-athletic
+          {% elif entry.get_bf_category == 'Fit' %}badge-fit
+          {% elif entry.get_bf_category == 'Orta' %}badge-average
+          {% else %}badge-obese{% endif %}"
+          style="font-size:0.82rem; padding:6px 16px;">
+          {{ entry.get_bf_category }}
+        </div>
+        {% if prev_entry and prev_entry.bf_percentage %}
+        <div class="mt-2" style="font-size:0.78rem;
+          color:{% if entry.bf_percentage < prev_entry.bf_percentage %}var(--neon-green){% else %}var(--danger){% endif %};">
+          {% with diff=entry.bf_percentage|floatformat:1 %}
+          Əvvəlki: {{ prev_entry.bf_percentage|floatformat:1 }}%
+          {% endwith %}
+        </div>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- V-Taper -->
+    <div class="col-md-6 col-xl-3">
+      <div class="glass-card text-center fade-in-up delay-2"
+        style="border-top: 3px solid {% if entry.vtaper and entry.vtaper >= 1.618 %}#ffd700{% else %}var(--neon-green){% endif %};">
+        <div style="font-size:2.5rem; margin-bottom:10px;">📐</div>
+        <div class="result-value {% if entry.vtaper and entry.vtaper >= 1.618 %}golden-glow{% else %}glow-green{% endif %}">
+          {% if entry.vtaper %}{{ entry.vtaper|floatformat:3 }}{% else %}—{% endif %}
+        </div>
+        <div style="color:var(--text-muted); font-size:0.75rem; text-transform:uppercase; letter-spacing:1.5px; margin:8px 0;">
+          V-Taper (Çiyin/Bel)
+        </div>
+        <div class="badge-neon {% if entry.vtaper and entry.vtaper >= 1.618 %}badge-gold{% elif entry.vtaper and entry.vtaper >= 1.5 %}badge-fit{% else %}badge-average{% endif %}"
+          style="font-size:0.82rem; padding:6px 16px;">
+          {{ entry.get_vtaper_label }}
+        </div>
+        <div class="progress-custom mt-3">
+          <div class="progress-fill" style="width: {% if entry.vtaper %}{% widthratio entry.vtaper 2.0 100 %}{% else %}0{% endif %}%;"></div>
+        </div>
+        <div style="font-size:0.7rem; color:var(--text-muted); margin-top:4px;">Qızıl: 1.618 φ</div>
+      </div>
+    </div>
+
+    <!-- LBM -->
+    <div class="col-md-6 col-xl-3">
+      <div class="glass-card text-center fade-in-up delay-3" style="border-top: 3px solid var(--neon-purple);">
+        <div style="font-size:2.5rem; margin-bottom:10px;">💪</div>
+        <div class="result-value glow-purple">
+          {% if entry.lbm %}{{ entry.lbm|floatformat:1 }}<span style="font-size:1.1rem; -webkit-text-fill-color:var(--neon-purple)"> kg</span>{% else %}—{% endif %}
+        </div>
+        <div style="color:var(--text-muted); font-size:0.75rem; text-transform:uppercase; letter-spacing:1.5px; margin:8px 0;">
+          Yağsız Bədən Kütləsi
+        </div>
+        <div class="badge-neon badge-athletic" style="font-size:0.82rem; padding:6px 16px;">
+          LBM / Çəki
+        </div>
+        {% if entry.lbm and entry.weight %}
+        <div class="progress-custom mt-3">
+          <div class="progress-fill" style="width: {% widthratio entry.lbm entry.weight 100 %}%; background: linear-gradient(135deg, #bf00ff, #00e5ff);"></div>
+        </div>
+        <div style="font-size:0.7rem; color:var(--text-muted); margin-top:4px;">
+          Yağ kütləsi: {{ entry.weight|floatformat:1 }} - {{ entry.lbm|floatformat:1 }} kg
+        </div>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- BMI -->
+    <div class="col-md-6 col-xl-3">
+      <div class="glass-card text-center fade-in-up delay-4" style="border-top: 3px solid var(--neon-orange);">
+        <div style="font-size:2.5rem; margin-bottom:10px;">⚖️</div>
+        <div class="result-value glow-orange">
+          {% if entry.bmi %}{{ entry.bmi|floatformat:1 }}{% else %}—{% endif %}
+        </div>
+        <div style="color:var(--text-muted); font-size:0.75rem; text-transform:uppercase; letter-spacing:1.5px; margin:8px 0;">
+          Bədən Kütlə İndeksi
+        </div>
+        <div class="badge-neon
+          {% if entry.get_bmi_category == 'Normal' %}badge-fit
+          {% elif entry.get_bmi_category == 'Artıq çəki' %}badge-average
+          {% elif entry.get_bmi_category == 'Zəif çəki' %}badge-athletic
+          {% else %}badge-obese{% endif %}"
+          style="font-size:0.82rem; padding:6px 16px;">
+          {{ entry.get_bmi_category }}
+        </div>
+        <!-- BMI scale -->
+        <div class="mt-3" style="position:relative; height:8px; border-radius:50px; overflow:hidden;
+          background: linear-gradient(90deg, #00e5ff 0%, #39ff14 30%, #ffaa00 65%, #ff4444 100%);">
+          <div style="position:absolute; top:-4px;
+            left: {% if entry.bmi %}{% if entry.bmi < 10 %}0{% elif entry.bmi > 40 %}95{% else %}{% widthratio entry.bmi 40 95 %}{% endif %}{% else %}0{% endif %}%;
+            width:16px; height:16px; background:#fff; border-radius:50%; transform:translateX(-50%); border:2px solid #000;">
+          </div>
+        </div>
+        <div style="font-size:0.68rem; color:var(--text-muted); margin-top:8px; display:flex; justify-content:space-between;">
+          <span>18.5</span><span>25</span><span>30</span><span>40</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ===== RAW MEASUREMENTS ===== -->
+  <div class="row g-3 mb-4">
+    <div class="col-lg-7">
+      <div class="glass-card fade-in-up">
+        <div class="chart-title mb-3"><i class="bi bi-rulers me-2" style="color:var(--neon-cyan)"></i>Daxil Edilən Ölçülər</div>
+        <div class="row g-3">
+          <!-- Boy -->
+          <div class="col-6 col-md-4">
+            <div style="background:rgba(255,255,255,0.03); border-radius:10px; padding:16px; border:1px solid var(--border-color); text-align:center;">
+              <div style="font-size:1.5rem; margin-bottom:6px;">📏</div>
+              <div style="font-size:1.3rem; font-weight:700; color:var(--neon-cyan);">{{ entry.height }} <small style="font-size:0.7rem; color:var(--text-muted);">cm</small></div>
+              <div style="font-size:0.72rem; color:var(--text-muted); text-transform:uppercase; letter-spacing:1px; margin-top:4px;">Boy</div>
+            </div>
+          </div>
+          <!-- Çəki -->
+          <div class="col-6 col-md-4">
+            <div style="background:rgba(255,255,255,0.03); border-radius:10px; padding:16px; border:1px solid var(--border-color); text-align:center;">
+              <div style="font-size:1.5rem; margin-bottom:6px;">⚖️</div>
+              <div style="font-size:1.3rem; font-weight:700; color:var(--neon-green);">{{ entry.weight }} <small style="font-size:0.7rem; color:var(--text-muted);">kg</small></div>
+              <div style="font-size:0.72rem; color:var(--text-muted); text-transform:uppercase; letter-spacing:1px; margin-top:4px;">Çəki</div>
+            </div>
+          </div>
+          <!-- Boyun -->
+          <div class="col-6 col-md-4">
+            <div style="background:rgba(255,255,255,0.03); border-radius:10px; padding:16px; border:1px solid var(--border-color); text-align:center;">
+              <div style="font-size:1.5rem; margin-bottom:6px;">🔵</div>
+              <div style="font-size:1.3rem; font-weight:700; color:var(--neon-purple);">{{ entry.neck }} <small style="font-size:0.7rem; color:var(--text-muted);">cm</small></div>
+              <div style="font-size:0.72rem; color:var(--text-muted); text-transform:uppercase; letter-spacing:1px; margin-top:4px;">Boyun</div>
+            </div>
+          </div>
+          <!-- Bel -->
+          <div class="col-6 col-md-4">
+            <div style="background:rgba(255,255,255,0.03); border-radius:10px; padding:16px; border:1px solid var(--border-color); text-align:center;">
+              <div style="font-size:1.5rem; margin-bottom:6px;">📐</div>
+              <div style="font-size:1.3rem; font-weight:700; color:var(--neon-orange);">{{ entry.waist }} <small style="font-size:0.7rem; color:var(--text-muted);">cm</small></div>
+              <div style="font-size:0.72rem; color:var(--text-muted); text-transform:uppercase; letter-spacing:1px; margin-top:4px;">Bel</div>
+            </div>
+          </div>
+          <!-- Çiyin -->
+          <div class="col-6 col-md-4">
+            <div style="background:rgba(255,255,255,0.03); border-radius:10px; padding:16px; border:1px solid var(--border-color); text-align:center;">
+              <div style="font-size:1.5rem; margin-bottom:6px;">💪</div>
+              <div style="font-size:1.3rem; font-weight:700; color:var(--neon-cyan);">{{ entry.shoulder }} <small style="font-size:0.7rem; color:var(--text-muted);">cm</small></div>
+              <div style="font-size:0.72rem; color:var(--text-muted); text-transform:uppercase; letter-spacing:1px; margin-top:4px;">Çiyin</div>
+            </div>
+          </div>
+          <!-- Kalça (yalnız qadınlar) -->
+          {% if entry.hip %}
+          <div class="col-6 col-md-4">
+            <div style="background:rgba(255,255,255,0.03); border-radius:10px; padding:16px; border:1px solid var(--border-color); text-align:center;">
+              <div style="font-size:1.5rem; margin-bottom:6px;">🔷</div>
+              <div style="font-size:1.3rem; font-weight:700; color:var(--neon-green);">{{ entry.hip }} <small style="font-size:0.7rem; color:var(--text-muted);">cm</small></div>
+              <div style="font-size:0.72rem; color:var(--text-muted); text-transform:uppercase; letter-spacing:1px; margin-top:4px;">Kalça</div>
+            </div>
+          </div>
+          {% endif %}
+          
+          <!-- Opsional Ölçülər -->
+          {% if entry.chest %}
+          <div class="col-6 col-md-4">
+            <div style="background:rgba(255,255,255,0.03); border-radius:10px; padding:16px; border:1px solid var(--border-color); text-align:center;">
+              <div style="font-size:1.5rem; margin-bottom:6px;">🫁</div>
+              <div style="font-size:1.3rem; font-weight:700; color:var(--text-primary);">{{ entry.chest }} <small style="font-size:0.7rem; color:var(--text-muted);">cm</small></div>
+              <div style="font-size:0.72rem; color:var(--text-muted); text-transform:uppercase; letter-spacing:1px; margin-top:4px;">Sinə</div>
+            </div>
+          </div>
+          {% endif %}
+          {% if entry.arm %}
+          <div class="col-6 col-md-4">
+            <div style="background:rgba(255,255,255,0.03); border-radius:10px; padding:16px; border:1px solid var(--border-color); text-align:center;">
+              <div style="font-size:1.5rem; margin-bottom:6px;">🦾</div>
+              <div style="font-size:1.3rem; font-weight:700; color:var(--neon-green);">{{ entry.arm }} <small style="font-size:0.7rem; color:var(--text-muted);">cm</small></div>
+              <div style="font-size:0.72rem; color:var(--text-muted); text-transform:uppercase; letter-spacing:1px; margin-top:4px;">Qol</div>
+            </div>
+          </div>
+          {% endif %}
+          {% if entry.forearm %}
+          <div class="col-6 col-md-4">
+            <div style="background:rgba(255,255,255,0.03); border-radius:10px; padding:16px; border:1px solid var(--border-color); text-align:center;">
+              <div style="font-size:1.5rem; margin-bottom:6px;">🤛</div>
+              <div style="font-size:1.3rem; font-weight:700; color:var(--text-primary);">{{ entry.forearm }} <small style="font-size:0.7rem; color:var(--text-muted);">cm</small></div>
+              <div style="font-size:0.72rem; color:var(--text-muted); text-transform:uppercase; letter-spacing:1px; margin-top:4px;">Ön Qol</div>
+            </div>
+          </div>
+          {% endif %}
+          {% if entry.wrist %}
+          <div class="col-6 col-md-4">
+            <div style="background:rgba(255,255,255,0.03); border-radius:10px; padding:16px; border:1px solid var(--border-color); text-align:center;">
+              <div style="font-size:1.5rem; margin-bottom:6px;">⌚</div>
+              <div style="font-size:1.3rem; font-weight:700; color:var(--neon-purple);">{{ entry.wrist }} <small style="font-size:0.7rem; color:var(--text-muted);">cm</small></div>
+              <div style="font-size:0.72rem; color:var(--text-muted); text-transform:uppercase; letter-spacing:1px; margin-top:4px;">Bilək</div>
+            </div>
+          </div>
+          {% endif %}
+          {% if entry.thigh %}
+          <div class="col-6 col-md-4">
+            <div style="background:rgba(255,255,255,0.03); border-radius:10px; padding:16px; border:1px solid var(--border-color); text-align:center;">
+              <div style="font-size:1.5rem; margin-bottom:6px;">🦵</div>
+              <div style="font-size:1.3rem; font-weight:700; color:var(--neon-orange);">{{ entry.thigh }} <small style="font-size:0.7rem; color:var(--text-muted);">cm</small></div>
+              <div style="font-size:0.72rem; color:var(--text-muted); text-transform:uppercase; letter-spacing:1px; margin-top:4px;">But</div>
+            </div>
+          </div>
+          {% endif %}
+          {% if entry.calf %}
+          <div class="col-6 col-md-4">
+            <div style="background:rgba(255,255,255,0.03); border-radius:10px; padding:16px; border:1px solid var(--border-color); text-align:center;">
+              <div style="font-size:1.5rem; margin-bottom:6px;">🦿</div>
+              <div style="font-size:1.3rem; font-weight:700; color:var(--neon-cyan);">{{ entry.calf }} <small style="font-size:0.7rem; color:var(--text-muted);">cm</small></div>
+              <div style="font-size:0.72rem; color:var(--text-muted); text-transform:uppercase; letter-spacing:1px; margin-top:4px;">Baldır</div>
+            </div>
+          </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <!-- Comparison & Tips -->
+    <div class="col-lg-5">
+      <div class="glass-card fade-in-up delay-2 mb-3">
+        <div class="chart-title mb-3"><i class="bi bi-trophy me-2" style="color:#ffd700"></i>Qiymətləndirmə Meyarları</div>
+
+        <!-- BF Meter -->
+        <div class="mb-3">
+          <div class="d-flex justify-content-between mb-1">
+            <span style="font-size:0.78rem; color:var(--text-secondary);">Yağ Faizi (Kişi)</span>
+            <span style="font-size:0.78rem; color:var(--neon-cyan);">{{ entry.bf_percentage|floatformat:1|default:"—" }}%</span>
+          </div>
+          <div style="display:flex; height:6px; border-radius:50px; overflow:hidden; gap:2px;">
+            <div style="flex:6; background:#00e5ff; opacity:0.7; border-radius:50px;" title="Əsas (2-5%)"></div>
+            <div style="flex:8; background:#39ff14; opacity:0.7; border-radius:50px;" title="Atletik (6-13%)"></div>
+            <div style="flex:4; background:#8bff00; opacity:0.6; border-radius:50px;" title="Fit (14-17%)"></div>
+            <div style="flex:7; background:#ffaa00; opacity:0.7; border-radius:50px;" title="Orta (18-24%)"></div>
+            <div style="flex:5; background:#ff4444; opacity:0.7; border-radius:50px;" title="Artıq (25%+)"></div>
+          </div>
+          <div style="display:flex; justify-content:space-between; font-size:0.65rem; color:var(--text-muted); margin-top:3px;">
+            <span>2%</span><span>6%</span><span>14%</span><span>18%</span><span>25%+</span>
+          </div>
+        </div>
+
+        <!-- VTaper scale -->
+        <div class="mb-3">
+          <div class="d-flex justify-content-between mb-1">
+            <span style="font-size:0.78rem; color:var(--text-secondary);">V-Taper Nisbəti</span>
+            <span style="font-size:0.78rem; color:{% if entry.vtaper and entry.vtaper >= 1.618 %}#ffd700{% else %}var(--neon-green){% endif %}">
+              {{ entry.vtaper|floatformat:3|default:"—" }}
+            </span>
+          </div>
+          <div class="progress-custom">
+            <div class="progress-fill" style="width:{% if entry.vtaper %}{% widthratio entry.vtaper 2.0 100 %}{% else %}0{% endif %}%; background: linear-gradient(90deg, #ffaa00, #ffd700);"></div>
+          </div>
+          <div style="font-size:0.68rem; color:var(--text-muted); margin-top:3px;">
+            ✨ 1.3 Yaxşı &nbsp;|&nbsp; 💪 1.5 Əla &nbsp;|&nbsp; 🏆 1.618 Qızıl
+          </div>
+        </div>
+
+        <!-- Gender badge -->
+        <div class="mt-3 p-2 text-center" style="background:rgba(255,255,255,0.03); border-radius:8px;">
+          <span style="font-size:0.8rem; color:var(--text-muted);">Cins:</span>
+          <span style="font-size:0.85rem; font-weight:700; color:var(--neon-cyan); margin-left:8px;">
+            {{ entry.get_gender_display }}
+          </span>
+          <span style="margin:0 12px; color:var(--border-color)">|</span>
+          <span style="font-size:0.8rem; color:var(--text-muted);">Tarix:</span>
+          <span style="font-size:0.85rem; font-weight:600; color:var(--text-primary); margin-left:8px;">
+            {{ entry.date|date:"d.m.Y" }}
+          </span>
+        </div>
+      </div>
+
+      {% if prev_entry %}
+      <!-- Comparison with previous -->
+      <div class="glass-card fade-in-up delay-3">
+        <div class="chart-title mb-3"><i class="bi bi-arrow-left-right me-2" style="color:var(--neon-purple)"></i>Əvvəlki Ölçü ilə Müqayisə</div>
+        <div class="row g-2 text-center">
+          <div class="col-4">
+            <div style="font-size:0.7rem; color:var(--text-muted); text-transform:uppercase; margin-bottom:4px;">Çəki</div>
+            {% with diff=entry.weight|add:"-0" %}
+            <div style="font-size:1rem; font-weight:700;
+              color:{% if entry.weight < prev_entry.weight %}var(--neon-green){% elif entry.weight > prev_entry.weight %}var(--danger){% else %}var(--text-primary){% endif %};">
+              {% if entry.weight < prev_entry.weight %}↓{% elif entry.weight > prev_entry.weight %}↑{% else %}={% endif %}
+              {{ entry.weight|floatformat:1 }}
+            </div>
+            {% endwith %}
+            <div style="font-size:0.7rem; color:var(--text-muted);">Əvvəl: {{ prev_entry.weight }}</div>
+          </div>
+          <div class="col-4">
+            <div style="font-size:0.7rem; color:var(--text-muted); text-transform:uppercase; margin-bottom:4px;">Yağ %</div>
+            <div style="font-size:1rem; font-weight:700;
+              color:{% if entry.bf_percentage and prev_entry.bf_percentage and entry.bf_percentage < prev_entry.bf_percentage %}var(--neon-green){% elif entry.bf_percentage and prev_entry.bf_percentage and entry.bf_percentage > prev_entry.bf_percentage %}var(--danger){% else %}var(--text-primary){% endif %};">
+              {{ entry.bf_percentage|floatformat:1|default:"—" }}%
+            </div>
+            <div style="font-size:0.7rem; color:var(--text-muted);">Əvvəl: {{ prev_entry.bf_percentage|floatformat:1|default:"—" }}%</div>
+          </div>
+          <div class="col-4">
+            <div style="font-size:0.7rem; color:var(--text-muted); text-transform:uppercase; margin-bottom:4px;">V-Taper</div>
+            <div style="font-size:1rem; font-weight:700; color:var(--neon-green);">
+              {{ entry.vtaper|floatformat:3|default:"—" }}
+            </div>
+            <div style="font-size:0.7rem; color:var(--text-muted);">Əvvəl: {{ prev_entry.vtaper|floatformat:3|default:"—" }}</div>
+          </div>
+        </div>
+        <div class="mt-3 text-center">
+          <a href="{% url 'entry_detail' prev_entry.pk %}" style="font-size:0.8rem; color:var(--neon-cyan); text-decoration:none;">
+            ← Əvvəlki ölçüyə bax
+          </a>
+        </div>
+      </div>
+      {% endif %}
+
+    </div>
+  </div>
+
+</div>
+{% endblock %}

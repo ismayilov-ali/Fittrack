@@ -1,0 +1,456 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard — FitTrack Pro{% endblock %}
+
+{% block content %}
+<div class="container-xl py-4">
+
+  <!-- ===== HEADER ===== -->
+  <div class="d-flex align-items-center justify-content-between mb-4 flex-wrap gap-3">
+    <div>
+      <h1 class="page-title mb-1">⚡ İdarə Paneli</h1>
+      <p class="page-subtitle">
+        Salam, <strong style="color:var(--neon-cyan)">{{ user.first_name|default:user.username }}</strong>!
+        {% if total_entries > 0 %}
+          Toplam <strong style="color:var(--text-primary)">{{ total_entries }}</strong> ölçü qeydəniz var.
+        {% else %}
+          Fitnes səyahətinizə bu gün başlayın!
+        {% endif %}
+      </p>
+    </div>
+    <a href="{% url 'add_entry' %}" class="btn-neon">
+      <i class="bi bi-plus-circle-fill"></i> Yeni Ölçü Əlavə Et
+    </a>
+  </div>
+
+  {% if not latest %}
+  <!-- ===== EMPTY STATE ===== -->
+  <div class="glass-card text-center py-5 fade-in-up">
+    <div style="font-size:4rem; margin-bottom:16px;">🏋️</div>
+    <h3 style="color:var(--text-primary); font-family:'Orbitron',sans-serif; font-size:1.3rem; margin-bottom:12px;">
+      Hələ heç bir ölçü yoxdur
+    </h3>
+    <p style="color:var(--text-muted); max-width:400px; margin:0 auto 24px;">
+      İlk bədən ölçülərinizi daxil edin. Elmi düsturlarla yağ faizi, V-Taper və LBM hesablanacaq.
+    </p>
+    <a href="{% url 'add_entry' %}" class="btn-neon">
+      <i class="bi bi-lightning-fill"></i> İlk Ölçüyü Əlavə Et
+    </a>
+  </div>
+
+  {% else %}
+
+  <!-- ===== LATEST STATS CARDS ===== -->
+  <div class="row g-3 mb-4">
+
+    <!-- Body Fat -->
+    <div class="col-6 col-md-3">
+      <div class="stat-card border-cyan fade-in-up delay-1">
+        <span class="stat-icon">🔥</span>
+        <div class="stat-value glow-cyan">
+          {% if latest.bf_percentage %}{{ latest.bf_percentage|floatformat:1 }}%{% else %}—{% endif %}
+        </div>
+        <div class="stat-label">Yağ Faizi</div>
+        <div class="stat-badge badge-neon
+          {% if latest.get_bf_category == 'Atletik' %}badge-athletic
+          {% elif latest.get_bf_category == 'Fit' %}badge-fit
+          {% elif latest.get_bf_category == 'Orta' %}badge-average
+          {% else %}badge-obese{% endif %}">
+          {{ latest.get_bf_category }}
+        </div>
+      </div>
+    </div>
+
+    <!-- V-Taper -->
+    <div class="col-6 col-md-3">
+      <div class="stat-card border-green fade-in-up delay-2">
+        <span class="stat-icon">📐</span>
+        <div class="stat-value
+          {% if latest.vtaper and latest.vtaper >= 1.618 %}golden-glow
+          {% else %}glow-green{% endif %}">
+          {% if latest.vtaper %}{{ latest.vtaper|floatformat:3 }}{% else %}—{% endif %}
+        </div>
+        <div class="stat-label">V-Taper Nisbəti</div>
+        <div class="stat-badge badge-neon
+          {% if latest.vtaper and latest.vtaper >= 1.618 %}badge-gold
+          {% elif latest.vtaper and latest.vtaper >= 1.5 %}badge-fit
+          {% elif latest.vtaper and latest.vtaper >= 1.3 %}badge-athletic
+          {% else %}badge-average{% endif %}">
+          {{ latest.get_vtaper_label }}
+        </div>
+      </div>
+    </div>
+
+    <!-- LBM -->
+    <div class="col-6 col-md-3">
+      <div class="stat-card border-purple fade-in-up delay-3">
+        <span class="stat-icon">💪</span>
+        <div class="stat-value glow-purple">
+          {% if latest.lbm %}{{ latest.lbm|floatformat:1 }}{% else %}—{% endif %}
+          <span style="font-size:1rem; -webkit-text-fill-color:var(--neon-purple);">kg</span>
+        </div>
+        <div class="stat-label">Yağsız Kütlə (LBM)</div>
+        <div class="stat-badge badge-neon badge-athletic">
+          Çəki: {{ latest.weight }} kg
+        </div>
+      </div>
+    </div>
+
+    <!-- BMI -->
+    <div class="col-6 col-md-3">
+      <div class="stat-card border-orange fade-in-up delay-4">
+        <span class="stat-icon">⚖️</span>
+        <div class="stat-value glow-orange">
+          {% if latest.bmi %}{{ latest.bmi|floatformat:1 }}{% else %}—{% endif %}
+        </div>
+        <div class="stat-label">Bədən Kütlə İndeksi</div>
+        <div class="stat-badge badge-neon
+          {% if latest.get_bmi_category == 'Normal' %}badge-fit
+          {% elif latest.get_bmi_category == 'Artıq çəki' %}badge-average
+          {% else %}badge-obese{% endif %}">
+          {{ latest.get_bmi_category }}
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ===== CHANGE ROW ===== -->
+  {% if weight_change is not None %}
+  <div class="row g-3 mb-4">
+    <div class="col-md-6">
+      <div class="glass-card d-flex align-items-center gap-3 py-3">
+        <div style="font-size:1.8rem;">{% if weight_change > 0 %}📈{% elif weight_change < 0 %}📉{% else %}➡️{% endif %}</div>
+        <div>
+          <div style="font-size:0.75rem; color:var(--text-muted); text-transform:uppercase; letter-spacing:1px;">Çəki dəyişimi (son ölçüyə nəzərən)</div>
+          <div style="font-size:1.4rem; font-weight:700;
+            color:{% if weight_change < 0 %}var(--neon-green){% elif weight_change > 0 %}var(--danger){% else %}var(--text-primary){% endif %};">
+            {% if weight_change > 0 %}+{% endif %}{{ weight_change }} kg
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-6">
+      <div class="glass-card d-flex align-items-center gap-3 py-3">
+        <div style="font-size:1.8rem;">{% if bf_change < 0 %}🎯{% elif bf_change > 0 %}⚠️{% else %}✅{% endif %}</div>
+        <div>
+          <div style="font-size:0.75rem; color:var(--text-muted); text-transform:uppercase; letter-spacing:1px;">Yağ faizi dəyişimi</div>
+          <div style="font-size:1.4rem; font-weight:700;
+            color:{% if bf_change < 0 %}var(--neon-green){% elif bf_change > 0 %}var(--danger){% else %}var(--text-primary){% endif %};">
+            {% if bf_change > 0 %}+{% endif %}{{ bf_change }}%
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  {% endif %}
+
+  <!-- ===== CHARTS ===== -->
+  <div class="row g-3 mb-4">
+    <div class="col-lg-8">
+      <div class="chart-container fade-in-up">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <div class="chart-title"><i class="bi bi-graph-up me-2" style="color:var(--neon-cyan)"></i>Çəki & LBM İnkişafı</div>
+          <a href="{% url 'history' %}" style="font-size:0.8rem; color:var(--neon-cyan); text-decoration:none;">
+            Hamısına bax →
+          </a>
+        </div>
+        <canvas id="weightChart" height="200"></canvas>
+      </div>
+    </div>
+    <div class="col-lg-4">
+      <div class="chart-container fade-in-up" style="height:100%;">
+        <div class="chart-title mb-3"><i class="bi bi-droplet-half me-2" style="color:var(--neon-green)"></i>Yağ Faizi (%)</div>
+        <canvas id="bfChart" height="200"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- V-Taper Chart -->
+  <div class="row g-3 mb-4">
+    <div class="col-lg-6">
+      <div class="chart-container fade-in-up">
+        <div class="chart-title mb-3"><i class="bi bi-triangle me-2" style="color:var(--neon-purple)"></i>V-Taper İnkişafı</div>
+        <canvas id="vtaperChart" height="160"></canvas>
+      </div>
+    </div>
+    <div class="col-lg-6">
+      <!-- Last entry detail -->
+      <div class="glass-card h-100">
+        <div class="chart-title mb-3"><i class="bi bi-bar-chart-fill me-2" style="color:var(--neon-orange)"></i>Son Ölçü Detalları</div>
+        <div class="row g-2">
+          {% with e=latest %}
+          <div class="col-6">
+            <div style="background:rgba(255,255,255,0.03); border-radius:10px; padding:12px; border:1px solid var(--border-color);">
+              <div style="font-size:0.7rem; color:var(--text-muted); text-transform:uppercase; letter-spacing:1px;">Boy</div>
+              <div style="font-size:1.2rem; font-weight:700; color:var(--text-primary);">{{ e.height }} <small style="font-size:0.7rem; color:var(--text-muted)">cm</small></div>
+            </div>
+          </div>
+          <div class="col-6">
+            <div style="background:rgba(255,255,255,0.03); border-radius:10px; padding:12px; border:1px solid var(--border-color);">
+              <div style="font-size:0.7rem; color:var(--text-muted); text-transform:uppercase; letter-spacing:1px;">Çəki</div>
+              <div style="font-size:1.2rem; font-weight:700; color:var(--text-primary);">{{ e.weight }} <small style="font-size:0.7rem; color:var(--text-muted)">kg</small></div>
+            </div>
+          </div>
+          <div class="col-6">
+            <div style="background:rgba(255,255,255,0.03); border-radius:10px; padding:12px; border:1px solid var(--border-color);">
+              <div style="font-size:0.7rem; color:var(--text-muted); text-transform:uppercase; letter-spacing:1px;">Bel</div>
+              <div style="font-size:1.2rem; font-weight:700; color:var(--neon-orange);">{{ e.waist }} <small style="font-size:0.7rem; color:var(--text-muted)">cm</small></div>
+            </div>
+          </div>
+          <div class="col-6">
+            <div style="background:rgba(255,255,255,0.03); border-radius:10px; padding:12px; border:1px solid var(--border-color);">
+              <div style="font-size:0.7rem; color:var(--text-muted); text-transform:uppercase; letter-spacing:1px;">Çiyin</div>
+              <div style="font-size:1.2rem; font-weight:700; color:var(--neon-cyan);">{{ e.shoulder }} <small style="font-size:0.7rem; color:var(--text-muted)">cm</small></div>
+            </div>
+          </div>
+          <div class="col-6">
+            <div style="background:rgba(255,255,255,0.03); border-radius:10px; padding:12px; border:1px solid var(--border-color);">
+              <div style="font-size:0.7rem; color:var(--text-muted); text-transform:uppercase; letter-spacing:1px;">Boyun</div>
+              <div style="font-size:1.2rem; font-weight:700; color:var(--text-primary);">{{ e.neck }} <small style="font-size:0.7rem; color:var(--text-muted)">cm</small></div>
+            </div>
+          </div>
+          <div class="col-6">
+            <div style="background:rgba(255,255,255,0.03); border-radius:10px; padding:12px; border:1px solid var(--border-color);">
+              <div style="font-size:0.7rem; color:var(--text-muted); text-transform:uppercase; letter-spacing:1px;">Tarix</div>
+              <div style="font-size:1rem; font-weight:600; color:var(--text-primary);">{{ e.date|date:"d.m.Y" }}</div>
+            </div>
+          </div>
+          {% endwith %}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== RECENT ENTRIES TABLE ===== -->
+  <div class="glass-card fade-in-up">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <div class="chart-title"><i class="bi bi-table me-2" style="color:var(--neon-cyan)"></i>Son Ölçülər</div>
+      <a href="{% url 'history' %}" class="btn-outline-neon" style="padding:6px 18px; font-size:0.82rem;">
+        Hamısı <i class="bi bi-arrow-right ms-1"></i>
+      </a>
+    </div>
+
+    <div class="table-responsive">
+      <table class="table table-dark-custom mb-0">
+        <thead>
+          <tr>
+            <th>Tarix</th>
+            <th>Çəki</th>
+            <th>Yağ %</th>
+            <th>LBM</th>
+            <th>V-Taper</th>
+            <th>BMI</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for entry in entries %}
+          <tr>
+            <td>
+              <span style="color:var(--text-primary); font-weight:500;">{{ entry.date|date:"d.m.Y" }}</span>
+              <br><small style="color:var(--text-muted);">{{ entry.date|date:"H:i" }}</small>
+            </td>
+            <td><span style="color:var(--neon-cyan); font-weight:600;">{{ entry.weight }} kg</span></td>
+            <td>
+              {% if entry.bf_percentage %}
+              <span class="badge-neon
+                {% if entry.get_bf_category == 'Atletik' %}badge-athletic
+                {% elif entry.get_bf_category == 'Fit' %}badge-fit
+                {% else %}badge-average{% endif %}">
+                {{ entry.bf_percentage|floatformat:1 }}%
+              </span>
+              {% else %}—{% endif %}
+            </td>
+            <td>{{ entry.lbm|floatformat:1|default:"—" }} {% if entry.lbm %}<small style="color:var(--text-muted)">kg</small>{% endif %}</td>
+            <td>
+              {% if entry.vtaper %}
+              <span style="color:{% if entry.vtaper >= 1.618 %}#ffd700{% else %}var(--neon-green){% endif %}; font-weight:600;">
+                {{ entry.vtaper|floatformat:3 }}
+              </span>
+              {% else %}—{% endif %}
+            </td>
+            <td>{{ entry.bmi|floatformat:1|default:"—" }}</td>
+            <td>
+              <a href="{% url 'entry_detail' entry.pk %}" class="btn-outline-neon" style="padding:5px 14px; font-size:0.78rem;">
+                Bax
+              </a>
+            </td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="7" class="text-center" style="color:var(--text-muted); padding:40px;">Hələ ölçü yoxdur</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  {% endif %}
+</div><!-- /container -->
+{% endblock %}
+
+{% block extra_js %}
+{% if latest %}
+<script>
+const labels  = {{ chart_labels|safe }};
+const bfData  = {{ chart_bf|safe }};
+const wData   = {{ chart_weight|safe }};
+const lbmData = {{ chart_lbm|safe }};
+const vtData  = {{ chart_vtaper|safe }};
+
+const neonCyan   = '#00e5ff';
+const neonGreen  = '#39ff14';
+const neonPurple = '#bf00ff';
+const neonOrange = '#ff6b00';
+
+function makeGradient(ctx, color1, color2) {
+  const g = ctx.createLinearGradient(0,0,0,300);
+  g.addColorStop(0, color1 + '55');
+  g.addColorStop(1, color1 + '05');
+  return g;
+}
+
+// Weight & LBM Chart
+const wCtx = document.getElementById('weightChart').getContext('2d');
+new Chart(wCtx, {
+  type: 'line',
+  data: {
+    labels,
+    datasets: [
+      {
+        label: 'Çəki (kg)',
+        data: wData,
+        borderColor: neonCyan,
+        backgroundColor: makeGradient(wCtx, '#00e5ff', 'transparent'),
+        borderWidth: 2.5,
+        pointBackgroundColor: neonCyan,
+        pointRadius: 4,
+        pointHoverRadius: 7,
+        tension: 0.4,
+        fill: true,
+      },
+      {
+        label: 'LBM (kg)',
+        data: lbmData,
+        borderColor: neonGreen,
+        backgroundColor: makeGradient(wCtx, '#39ff14', 'transparent'),
+        borderWidth: 2,
+        pointBackgroundColor: neonGreen,
+        pointRadius: 3,
+        pointHoverRadius: 6,
+        tension: 0.4,
+        fill: true,
+      }
+    ]
+  },
+  options: {
+    responsive: true,
+    plugins: {
+      legend: { labels: { color: '#8b8b9e', font: { size: 11 }, boxWidth: 14 } },
+      tooltip: {
+        backgroundColor: '#1e1e2a',
+        borderColor: 'rgba(0,229,255,0.3)',
+        borderWidth: 1,
+        titleColor: '#00e5ff',
+        bodyColor: '#f0f0f5',
+      }
+    },
+    scales: {
+      x: { ticks: { color: '#55556a', font: { size: 10 } }, grid: { color: 'rgba(255,255,255,0.04)' } },
+      y: { ticks: { color: '#55556a', font: { size: 10 } }, grid: { color: 'rgba(255,255,255,0.04)' } }
+    }
+  }
+});
+
+// BF% Chart
+const bfCtx = document.getElementById('bfChart').getContext('2d');
+new Chart(bfCtx, {
+  type: 'line',
+  data: {
+    labels,
+    datasets: [{
+      label: 'Yağ Faizi (%)',
+      data: bfData,
+      borderColor: neonGreen,
+      backgroundColor: makeGradient(bfCtx, '#39ff14', 'transparent'),
+      borderWidth: 2.5,
+      pointBackgroundColor: neonGreen,
+      pointRadius: 4,
+      tension: 0.4,
+      fill: true,
+    }]
+  },
+  options: {
+    responsive: true,
+    plugins: {
+      legend: { display: false },
+      tooltip: {
+        backgroundColor: '#1e1e2a',
+        borderColor: 'rgba(57,255,20,0.3)',
+        borderWidth: 1,
+        titleColor: '#39ff14',
+        bodyColor: '#f0f0f5',
+        callbacks: { label: ctx => ` ${ctx.parsed.y?.toFixed(1)}%` }
+      }
+    },
+    scales: {
+      x: { ticks: { color: '#55556a', font: { size: 10 } }, grid: { color: 'rgba(255,255,255,0.04)' } },
+      y: {
+        ticks: { color: '#55556a', font: { size: 10 }, callback: v => v + '%' },
+        grid: { color: 'rgba(255,255,255,0.04)' }
+      }
+    }
+  }
+});
+
+// V-Taper Chart
+const vtCtx = document.getElementById('vtaperChart').getContext('2d');
+new Chart(vtCtx, {
+  type: 'bar',
+  data: {
+    labels,
+    datasets: [
+      {
+        label: 'V-Taper',
+        data: vtData,
+        backgroundColor: vtData.map(v => v >= 1.618 ? '#ffd70066' : '#bf00ff44'),
+        borderColor: vtData.map(v => v >= 1.618 ? '#ffd700' : neonPurple),
+        borderWidth: 1.5,
+        borderRadius: 6,
+      },
+      {
+        label: 'Qızıl Nisbət (1.618)',
+        data: vtData.map(() => 1.618),
+        type: 'line',
+        borderColor: '#ffd70099',
+        borderWidth: 1.5,
+        borderDash: [6, 4],
+        pointRadius: 0,
+        fill: false,
+      }
+    ]
+  },
+  options: {
+    responsive: true,
+    plugins: {
+      legend: { labels: { color: '#8b8b9e', font: { size: 10 }, boxWidth: 13 } },
+      tooltip: {
+        backgroundColor: '#1e1e2a',
+        borderColor: 'rgba(191,0,255,0.3)',
+        borderWidth: 1,
+        titleColor: neonPurple,
+        bodyColor: '#f0f0f5',
+      }
+    },
+    scales: {
+      x: { ticks: { color: '#55556a', font: { size: 10 } }, grid: { color: 'rgba(255,255,255,0.04)' } },
+      y: {
+        min: 1.0,
+        ticks: { color: '#55556a', font: { size: 10 } },
+        grid: { color: 'rgba(255,255,255,0.04)' }
+      }
+    }
+  }
+});
+</script>
+{% endif %}
+{% endblock %}

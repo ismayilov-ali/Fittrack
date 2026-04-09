@@ -1,0 +1,67 @@
+{% extends 'base.html' %}
+{% block title %}Giriş — FitTrack Pro{% endblock %}
+{% block content %}
+<div class="auth-wrapper">
+  <div class="auth-card fade-in-up">
+
+    <div class="auth-logo">⚡ FITTRACK</div>
+    <p class="text-center mb-4" style="color:var(--text-muted); font-size:0.88rem;">
+      Fitnes səyahətinizə davam edin
+    </p>
+
+    <form method="post" novalidate>
+      {% csrf_token %}
+
+      <div class="mb-3">
+        <label class="form-label-custom">İstifadəçi Adı</label>
+        <div class="input-group">
+          <span class="input-group-text" style="background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.1); color:var(--text-muted); border-right:none;">
+            <i class="bi bi-person"></i>
+          </span>
+          {{ form.username }}
+        </div>
+        {% if form.username.errors %}
+          <div class="mt-1" style="color:var(--danger); font-size:0.8rem;">{{ form.username.errors.0 }}</div>
+        {% endif %}
+      </div>
+
+      <div class="mb-4">
+        <label class="form-label-custom">Şifrə</label>
+        <div class="input-group">
+          <span class="input-group-text" style="background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.1); color:var(--text-muted); border-right:none;">
+            <i class="bi bi-lock"></i>
+          </span>
+          {{ form.password }}
+        </div>
+        {% if form.non_field_errors %}
+          <div class="mt-1" style="color:var(--danger); font-size:0.8rem;">
+            <i class="bi bi-exclamation-triangle me-1"></i>{{ form.non_field_errors.0 }}
+          </div>
+        {% endif %}
+      </div>
+
+      <button type="submit" class="btn-neon w-100 justify-content-center" style="padding:14px;">
+        <i class="bi bi-lightning-fill"></i> Daxil Ol
+      </button>
+    </form>
+
+    <hr class="divider-neon">
+
+    <div class="text-center" style="font-size:0.88rem; color:var(--text-muted);">
+      Hesabınız yoxdur?
+      <a href="{% url 'register' %}" style="color:var(--neon-cyan); text-decoration:none; font-weight:600;">
+        Qeydiyyatdan Keçin →
+      </a>
+    </div>
+
+    <!-- Demo info -->
+    <div class="mt-4 p-3 text-center" style="background:rgba(0,229,255,0.05); border-radius:10px; border:1px solid rgba(0,229,255,0.1);">
+      <div style="font-size:0.75rem; color:var(--text-muted);">
+        <i class="bi bi-info-circle me-1"></i>
+        Yeni istifadəçi üçün <a href="{% url 'register' %}" style="color:var(--neon-cyan);">qeydiyyatdan keçin</a>
+      </div>
+    </div>
+
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,138 @@
+{% extends 'base.html' %}
+{% block title %}Tarixçə — FitTrack Pro{% endblock %}
+
+{% block content %}
+<div class="container-xl py-4">
+
+  <div class="d-flex align-items-center justify-content-between mb-4 flex-wrap gap-3">
+    <div>
+      <h1 class="page-title">📋 Ölçü Tarixçəsi</h1>
+      <p class="page-subtitle">Toplam {{ entries.count }} ölçü qeydi</p>
+    </div>
+    <a href="{% url 'add_entry' %}" class="btn-neon">
+      <i class="bi bi-plus-circle-fill"></i> Yeni Ölçü
+    </a>
+  </div>
+
+  {% if entries %}
+  <div class="glass-card fade-in-up">
+    <div class="table-responsive">
+      <table class="table table-dark-custom mb-0">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Tarix</th>
+            <th>Cins</th>
+            <th>Boy</th>
+            <th>Çəki</th>
+            <th>Bel</th>
+            <th>Çiyin</th>
+            <th>Yağ %</th>
+            <th>V-Taper</th>
+            <th>LBM</th>
+            <th>BMI</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for entry in entries %}
+          <tr class="fade-in-up" style="animation-delay:{{ forloop.counter0|floatformat:1 }}00ms">
+            <td style="color:var(--text-muted); font-size:0.8rem;">{{ forloop.counter }}</td>
+            <td>
+              <div style="font-weight:600; color:var(--text-primary);">{{ entry.date|date:"d.m.Y" }}</div>
+              <div style="font-size:0.75rem; color:var(--text-muted);">{{ entry.date|date:"H:i" }}</div>
+            </td>
+            <td>
+              <span style="font-size:1rem;">{{ entry.get_gender_display|slice:":1" }}</span>
+            </td>
+            <td style="color:var(--text-primary);">{{ entry.height }} <small style="color:var(--text-muted)">cm</small></td>
+            <td style="color:var(--neon-cyan); font-weight:600;">{{ entry.weight }} <small style="color:var(--text-muted)">kg</small></td>
+            <td style="color:var(--neon-orange);">{{ entry.waist }} <small style="color:var(--text-muted)">cm</small></td>
+            <td style="color:var(--text-primary);">{{ entry.shoulder }} <small style="color:var(--text-muted)">cm</small></td>
+            <td>
+              {% if entry.bf_percentage %}
+              <span class="badge-neon
+                {% if entry.get_bf_category == 'Atletik' %}badge-athletic
+                {% elif entry.get_bf_category == 'Fit' %}badge-fit
+                {% elif entry.get_bf_category == 'Orta' %}badge-average
+                {% else %}badge-obese{% endif %}">
+                {{ entry.bf_percentage|floatformat:1 }}%
+              </span>
+              {% else %}<span style="color:var(--text-muted)">—</span>{% endif %}
+            </td>
+            <td>
+              {% if entry.vtaper %}
+              <span style="color:{% if entry.vtaper >= 1.618 %}#ffd700{% elif entry.vtaper >= 1.5 %}var(--neon-green){% else %}var(--text-primary){% endif %}; font-weight:600;">
+                {{ entry.vtaper|floatformat:3 }}
+                {% if entry.vtaper >= 1.618 %} 🏆{% endif %}
+              </span>
+              {% else %}<span style="color:var(--text-muted)">—</span>{% endif %}
+            </td>
+            <td style="color:var(--neon-purple);">
+              {{ entry.lbm|floatformat:1|default:"—" }}
+              {% if entry.lbm %}<small style="color:var(--text-muted)">kg</small>{% endif %}
+            </td>
+            <td style="color:var(--neon-orange);">{{ entry.bmi|floatformat:1|default:"—" }}</td>
+            <td>
+              <a href="{% url 'entry_detail' entry.pk %}" class="btn-outline-neon" style="padding:5px 14px; font-size:0.78rem; white-space:nowrap;">
+                <i class="bi bi-eye me-1"></i>Bax
+              </a>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Summary Stats -->
+  <div class="row g-3 mt-4">
+    <div class="col-md-3">
+      <div class="glass-card text-center fade-in-up delay-1">
+        <div style="font-size:0.72rem; color:var(--text-muted); text-transform:uppercase; letter-spacing:1.5px; margin-bottom:8px;">Ortalama Çəki</div>
+        <div style="font-size:1.6rem; font-weight:800; color:var(--neon-cyan);">
+          {% with avg=entries|length %}{{ avg }}{% endwith %} ölçü
+        </div>
+        <div style="font-size:0.75rem; color:var(--text-muted); margin-top:4px;">qeydə alındı</div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="glass-card text-center fade-in-up delay-2">
+        <div style="font-size:0.72rem; color:var(--text-muted); text-transform:uppercase; letter-spacing:1.5px; margin-bottom:8px;">Son Çəki</div>
+        <div style="font-size:1.6rem; font-weight:800; color:var(--neon-green);">{{ entries.first.weight }} kg</div>
+        <div style="font-size:0.75rem; color:var(--text-muted); margin-top:4px;">{{ entries.first.date|date:"d.m.Y" }}</div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="glass-card text-center fade-in-up delay-3">
+        <div style="font-size:0.72rem; color:var(--text-muted); text-transform:uppercase; letter-spacing:1.5px; margin-bottom:8px;">Son Yağ %</div>
+        <div style="font-size:1.6rem; font-weight:800; color:var(--neon-purple);">
+          {{ entries.first.bf_percentage|floatformat:1|default:"—" }}%
+        </div>
+        <div style="font-size:0.75rem; color:var(--text-muted); margin-top:4px;">{{ entries.first.get_bf_category }}</div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="glass-card text-center fade-in-up delay-4">
+        <div style="font-size:0.72rem; color:var(--text-muted); text-transform:uppercase; letter-spacing:1.5px; margin-bottom:8px;">Son V-Taper</div>
+        <div style="font-size:1.6rem; font-weight:800; color:{% if entries.first.vtaper and entries.first.vtaper >= 1.618 %}#ffd700{% else %}var(--neon-orange){% endif %};">
+          {{ entries.first.vtaper|floatformat:3|default:"—" }}
+        </div>
+        <div style="font-size:0.75rem; color:var(--text-muted); margin-top:4px;">{{ entries.first.get_vtaper_label }}</div>
+      </div>
+    </div>
+  </div>
+
+  {% else %}
+  <div class="glass-card text-center py-5 fade-in-up">
+    <div style="font-size:4rem; margin-bottom:16px;">📊</div>
+    <h3 style="color:var(--text-primary); font-family:'Orbitron',sans-serif; font-size:1.2rem; margin-bottom:12px;">Hələ heç bir ölçü yoxdur</h3>
+    <p style="color:var(--text-muted); margin-bottom:24px;">İlk ölçünüzü əlavə edərək izləməyə başlayın.</p>
+    <a href="{% url 'add_entry' %}" class="btn-neon">
+      <i class="bi bi-plus-circle-fill"></i> İlk Ölçü
+    </a>
+  </div>
+  {% endif %}
+
+</div>
+{% endblock %}
